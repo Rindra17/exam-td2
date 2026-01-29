@@ -62,8 +62,8 @@ public class DataRetriever {
                 ingredient.setName(resultSet.getString("name"));
                 ingredient.setPrice(resultSet.getDouble("price"));
                 ingredient.setCategory(CategoryEnum.valueOf(resultSet.getString("category")));
-                ingredient.setStockMovementList(getStockMovementByIngredientId(connection,id));
-            dbConnection.closeConnection(connection);
+                ingredient.setStockMovementList(getStockMovementByIngredientId(connection, id));
+                dbConnection.closeConnection(connection);
                 return ingredient;
             }
             throw new RuntimeException("Ingredient not found " + id);
@@ -74,44 +74,44 @@ public class DataRetriever {
         }
     }
 
-        /* optimized version */
-        private Ingredient findIngredientById(Connection conn, Integer id) {
-            try {
-                PreparedStatement ps = conn.prepareStatement("""
-            select id, name, price, category
-            from ingredient
-            where id = ?
-        """);
-                ps.setInt(1, id);
-                ResultSet rs = ps.executeQuery();
+    /* optimized version */
+    private Ingredient findIngredientById(Connection conn, Integer id) {
+        try {
+            PreparedStatement ps = conn.prepareStatement("""
+                        select id, name, price, category
+                        from ingredient
+                        where id = ?
+                    """);
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
 
-                if (!rs.next()) {
-                    throw new RuntimeException("Ingredient not found " + id);
-                }
-
-                Ingredient ingredient = new Ingredient();
-                ingredient.setId(rs.getInt("id"));
-                ingredient.setName(rs.getString("name"));
-                ingredient.setPrice(rs.getDouble("price"));
-                ingredient.setCategory(CategoryEnum.valueOf(rs.getString("category")));
-
-                ingredient.setStockMovementList(
-                        getStockMovementByIngredientId(conn, id)
-                );
-
-                return ingredient;
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
+            if (!rs.next()) {
+                throw new RuntimeException("Ingredient not found " + id);
             }
-        }
 
-    public List<StockMovement> getStockMovementByIngredientId(Connection conn , int id){
+            Ingredient ingredient = new Ingredient();
+            ingredient.setId(rs.getInt("id"));
+            ingredient.setName(rs.getString("name"));
+            ingredient.setPrice(rs.getDouble("price"));
+            ingredient.setCategory(CategoryEnum.valueOf(rs.getString("category")));
+
+            ingredient.setStockMovementList(
+                    getStockMovementByIngredientId(conn, id)
+            );
+
+            return ingredient;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public List<StockMovement> getStockMovementByIngredientId(Connection conn, int id) {
         String sql = """
                 select id, id_ingredient, quantity,type,unit, creation_datetime
                 from stockmovement
                 where id_ingredient = ?;
                 """;
-        try(PreparedStatement preparedStatement = conn.prepareStatement(sql)) {
+        try (PreparedStatement preparedStatement = conn.prepareStatement(sql)) {
             preparedStatement.setInt(1, id);
             List<StockMovement> stockMovements = new ArrayList<>();
             ResultSet resultSet = preparedStatement.executeQuery();
@@ -233,12 +233,12 @@ public class DataRetriever {
                 """;
         DBConnection dbConnection = new DBConnection();
         Connection connection = dbConnection.getConnection();
-        try(PreparedStatement ps = connection.prepareStatement(baseSql)) {
+        try (PreparedStatement ps = connection.prepareStatement(baseSql)) {
             connection.setAutoCommit(false);
-            for (StockMovement mvt : ingredient.getStockMovementList()){
+            for (StockMovement mvt : ingredient.getStockMovementList()) {
                 if (mvt.getId() != null) {
-                ps.setInt(1, mvt.getId());
-                }else{
+                    ps.setInt(1, mvt.getId());
+                } else {
                     ps.setInt(1, getNextSerialValue(connection, "stockmovement", "id"));
                 }
                 ps.setInt(2, ingredient.getId());
@@ -253,11 +253,9 @@ public class DataRetriever {
             connection.commit();
             dbConnection.closeConnection(connection);
             return ingredient;
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new RuntimeException(e);
-        }
-        finally {
+        } finally {
             dbConnection.closeConnection(connection);
         }
     }
@@ -279,7 +277,7 @@ public class DataRetriever {
         String inClause = ingredients.stream().map(i -> "?").collect(Collectors.joining(","));
         String finalSql = String.format(baseSql, inClause);
 
-        try(PreparedStatement ps = conn.prepareStatement(finalSql)) {
+        try (PreparedStatement ps = conn.prepareStatement(finalSql)) {
             ps.setInt(1, dishId);
             int idx = 2;
             for (Ingredient ingredient : ingredients) {
@@ -309,7 +307,7 @@ public class DataRetriever {
                 """;
 
         try (PreparedStatement ps = conn.prepareStatement(attachSql)) {
-            for(DishIngredient dishIngredient : dishIngredients) {
+            for (DishIngredient dishIngredient : dishIngredients) {
                 ps.setInt(1, dishId);
                 ps.setInt(2, dishIngredient.getIngredient().getId());
                 ps.setDouble(3, dishIngredient.getQuantity_required());
@@ -345,8 +343,7 @@ public class DataRetriever {
             return ingredients;
         } catch (SQLException e) {
             throw new RuntimeException(e);
-        }
-        finally {
+        } finally {
             dbConnection.closeConnection(connection);
         }
     }
@@ -361,23 +358,23 @@ public class DataRetriever {
                 on d.id_ingredient = i.id
                 where id_dish = ?
                 """;
-        try(PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
             preparedStatement.setInt(1, idDish);
             ResultSet resultSet = preparedStatement.executeQuery();
             while (resultSet.next()) {
                 DishIngredient dishIng = new DishIngredient();
                 Ingredient ing = new Ingredient();
-                        dishIng.setId(resultSet.getInt(1));
+                dishIng.setId(resultSet.getInt(1));
 //                        dishIng.setDish(findDishById(resultSet.getInt("id_dish")));
-                        dishIng.setQuantity_required(resultSet.getDouble("quantity_required"));
-                        dishIng.setUnit(UnitType.valueOf(resultSet.getString("unit")));
+                dishIng.setQuantity_required(resultSet.getDouble("quantity_required"));
+                dishIng.setUnit(UnitType.valueOf(resultSet.getString("unit")));
 
-                        ing.setId(resultSet.getInt("ing_id"));
-                        ing.setName(resultSet.getString("ing_name"));
-                        ing.setPrice(resultSet.getDouble("ing_price"));
-                        ing.setCategory(CategoryEnum.valueOf(resultSet.getString("ing_category")));
-                        dishIng.setIngredient(ing);
-                        dishIngredients.add(dishIng);
+                ing.setId(resultSet.getInt("ing_id"));
+                ing.setName(resultSet.getString("ing_name"));
+                ing.setPrice(resultSet.getDouble("ing_price"));
+                ing.setCategory(CategoryEnum.valueOf(resultSet.getString("ing_category")));
+                dishIng.setIngredient(ing);
+                dishIngredients.add(dishIng);
 
             }
             dbConnection.closeConnection(connection);
@@ -385,96 +382,128 @@ public class DataRetriever {
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
-        }
-        finally {
+        } finally {
             dbConnection.closeConnection(connection);
         }
     }
 
     /* Order operations */
     public Order saveOrder(Order orderToSave) throws SQLException {
-        DBConnection dbConnection = new DBConnection();
-        Connection connection = dbConnection.getConnection();
-        /*check if stock ingredient is sufficient */
-        for(DishOrder dishOrder: orderToSave.getDishOrders()){
-            for (DishIngredient dishIng: dishOrder.getDish().getDishIngredientList()){
-                double requiredQuantity = UnitConverter.convertTo(dishIng.getIngredient().getName(), dishIng.getUnit() , UnitType.KG , dishIng.getQuantity_required()) * dishOrder.getQuantity();
-                Ingredient ingredient = findIngredientById(connection,dishIng.getIngredient().getId());
-                double availableQuantity = ingredient.getStockValueAt(Instant.now()).getQuantity();
-                if(availableQuantity < requiredQuantity){
-                    throw new RuntimeException("Insufficient stock for ingredient: " + ingredient.getName());
-            }
-            }
+        if (orderToSave.getTable() == null) {
+            throw new RuntimeException("Table is mandatory for an order");
         }
-        String sql = """
-                insert into "Order" (id, reference, creation_datetime)
-                values (?, ?, ?)
-                """;
+        if (orderToSave.getSeatDatetime() == null || orderToSave.getLeaveDatetime() == null) {
+            throw new RuntimeException("Installation and departure dates are mandatory");
+        }
 
-        try(PreparedStatement ps = connection.prepareStatement(sql)) {
-            connection.setAutoCommit(false);
+        List<RestaurantTable> availableTables = findAvailableTables(orderToSave.getSeatDatetime(), orderToSave.getLeaveDatetime());
 
-            /* Insert dishorder */
+        boolean isSelectedTableAvailable = availableTables.stream()
+                .anyMatch(t -> t.getId().equals(orderToSave.getTable().getId()));
 
-            int orderId;
-            if(orderToSave.getId() != null){
-                orderId = orderToSave.getId();
-            } else {
-                orderId = getNextSerialValue(connection, "Order", "id");
+        if (!isSelectedTableAvailable) {
+            String availableMsg = availableTables.isEmpty()
+                    ? "aucun table n'est disponible"
+                    : "les tables numéro " + availableTables.stream()
+                    .map(t -> t.getTableNumber().toString())
+                    .collect(Collectors.joining(" et ")) + " sont actuellement libres";
+
+            throw new RuntimeException("La table numéro " + orderToSave.getTable().getTableNumber() + " n'est pas disponible, " + availableMsg);
+        }
+
+        // Proceed to save
+        String upsertOrderSql = """
+            INSERT INTO "Order" (id, reference, creation_datetime, table_id, seat_datetime, leave_datetime)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT (id) DO UPDATE
+            SET reference = EXCLUDED.reference,
+                creation_datetime = EXCLUDED.creation_datetime,
+                table_id = EXCLUDED.table_id,
+                seat_datetime = EXCLUDED.seat_datetime,
+                leave_datetime = EXCLUDED.leave_datetime
+            RETURNING id
+        """;
+
+        try (Connection conn = new DBConnection().getConnection()) {
+            conn.setAutoCommit(false);
+            Integer orderId;
+            try (PreparedStatement ps = conn.prepareStatement(upsertOrderSql)) {
+                if (orderToSave.getId() != null) {
+                    ps.setInt(1, orderToSave.getId());
+                } else {
+                    ps.setInt(1, getNextSerialValue(conn, "\"Order\"", "id"));
+                }
+                ps.setString(2, orderToSave.getReference());
+                ps.setTimestamp(3, Timestamp.from(orderToSave.getCreationDatetime()));
+                ps.setInt(4, orderToSave.getTable().getId());
+                ps.setTimestamp(5, Timestamp.from(orderToSave.getSeatDatetime()));
+                ps.setTimestamp(6, Timestamp.from(orderToSave.getLeaveDatetime()));
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    orderId = rs.getInt(1);
+                }
             }
-            ps.setInt(1, orderId);
 
-            ps.setString(2, orderToSave.getReference());
-            ps.setTimestamp(3, Timestamp.from(orderToSave.getCreationDatetime()));
-            ps.executeUpdate();
-            try{
-                saveDishOrder(connection, orderToSave.getDishOrders(), orderId);
-            } catch (RuntimeException e) {
-                throw new RuntimeException(e);
+            // Save DishOrders
+            // First delete existing
+            try (PreparedStatement psDelete = conn.prepareStatement("DELETE FROM dishorder WHERE id_order = ?")) {
+                psDelete.setInt(1, orderId);
+                psDelete.executeUpdate();
             }
-            connection.commit();
-            dbConnection.closeConnection(connection);
-            return orderToSave;
+
+            // Then insert new
+            if (orderToSave.getDishOrders() != null && !orderToSave.getDishOrders().isEmpty()) {
+                String insertDishOrder = "INSERT INTO dishorder (id, id_order, id_dish, quantity) VALUES (?, ?, ?, ?)";
+                try (PreparedStatement psDish = conn.prepareStatement(insertDishOrder)) {
+                    for (DishOrder dishOrder : orderToSave.getDishOrders()) {
+                        psDish.setInt(1, getNextSerialValue(conn, "dish_order", "id"));
+                        psDish.setInt(2, orderId);
+                        psDish.setInt(3, dishOrder.getDish().getId());
+                        psDish.setInt(4, dishOrder.getQuantity());
+                        psDish.addBatch();
+                    }
+                    psDish.executeBatch();
+                }
+            }
+
+            conn.commit();
+            return findOrderByReference(orderToSave.getReference()); // Re-fetch to return complete object
         } catch (SQLException e) {
-            connection.rollback();
             throw new RuntimeException(e);
-        }finally {
-            dbConnection.closeConnection(connection);
         }
-
     }
 
     public void saveDishOrder(Connection conn, List<DishOrder> dishOrders, int orderId) throws SQLException {
-      if (dishOrders.isEmpty()){
-          throw new RuntimeException("No dish order found");
-      }
+        if (dishOrders.isEmpty()) {
+            throw new RuntimeException("No dish order found");
+        }
         String dishOrderSql = """
                 insert into dishorder (id, id_order, id_dish, quantity) values
                 (? , ? ,? ,?)
                 returning id;
                 """;
-      try{
-          PreparedStatement ps = conn.prepareStatement(dishOrderSql);
-          for (DishOrder dishOrder: dishOrders){
-              if(dishOrder.getId() != null){
-            ps.setInt(1, dishOrder.getId());
+        try {
+            PreparedStatement ps = conn.prepareStatement(dishOrderSql);
+            for (DishOrder dishOrder : dishOrders) {
+                if (dishOrder.getId() != null) {
+                    ps.setInt(1, dishOrder.getId());
 
-              }
-              else{
-                  ps.setInt(1, getNextSerialValue(conn, "dishorder", "id"));
-              }
-            ps.setInt(2 , orderId);
-            ps.setInt(3 , dishOrder.getDish().getId());
-            ps.setInt(4, dishOrder.getQuantity());
-            ps.addBatch();
-          }
-          ps.executeBatch();
-      } catch (SQLException e) {
-          throw new RuntimeException(e);
-      }
-    };
+                } else {
+                    ps.setInt(1, getNextSerialValue(conn, "dishorder", "id"));
+                }
+                ps.setInt(2, orderId);
+                ps.setInt(3, dishOrder.getDish().getId());
+                ps.setInt(4, dishOrder.getQuantity());
+                ps.addBatch();
+            }
+            ps.executeBatch();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
-    public List<DishOrder> findDishOrdersByOrderReference(String reference){
+    public List<DishOrder> findDishOrdersByOrderReference(String reference) {
         String sql = """
                 select dso.id as dish_order_id, dso.id_dish as dish_order_id_dish,
                        dso.quantity as dish_order_quantity , dso.id_order as dish_order_id_order
@@ -484,11 +513,11 @@ public class DataRetriever {
                 """;
         DBConnection dbConnection = new DBConnection();
         Connection connection = dbConnection.getConnection();
-        try(PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, reference);
             ResultSet rs = ps.executeQuery();
             List<DishOrder> dishOrders = new ArrayList<>();
-            while(rs.next()){
+            while (rs.next()) {
                 DishOrder dishOrder = new DishOrder();
                 dishOrder.setId(rs.getInt("dish_order_id"));
                 Dish dish = findDishById(rs.getInt("dish_order_id_dish"));
@@ -500,13 +529,12 @@ public class DataRetriever {
             return dishOrders;
         } catch (SQLException e) {
             throw new RuntimeException(e);
-        }
-        finally {
+        } finally {
             dbConnection.closeConnection(connection);
         }
     }
 
-    private Order findOrderByReference(String reference){
+    public Order findOrderByReference(String reference) {
         String sql = """
                 select o.id, o.reference, o.creation_datetime
                 from "Order" o
@@ -514,10 +542,10 @@ public class DataRetriever {
                 """;
         DBConnection dbConnection = new DBConnection();
         Connection connection = dbConnection.getConnection();
-        try(PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, reference);
             ResultSet rs = ps.executeQuery();
-            if(rs.next()){
+            if (rs.next()) {
                 List<DishOrder> dishOrders = new ArrayList<>();
                 dishOrders = findDishOrdersByOrderReference(reference);
                 Order order = new Order();
@@ -532,10 +560,115 @@ public class DataRetriever {
             throw new RuntimeException("Order not found with reference: " + reference);
         } catch (SQLException e) {
             throw new RuntimeException(e);
-        }
-        finally {
+        } finally {
             dbConnection.closeConnection(connection);
         }
+    }
+
+    public RestaurantTable findTableById(Integer id) throws SQLException {
+        String sql = "SELECT id, table_number FROM restaurant_table WHERE id = ?";
+
+        DBConnection dbConnection = new DBConnection();
+        try (Connection conn = dbConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                RestaurantTable restaurantTable = new RestaurantTable();
+                restaurantTable.setId(rs.getInt("id"));
+                restaurantTable.setTableNumber(rs.getInt("table_number"));
+            }
+
+            return null;
+        }
+    }
+
+    public List<RestaurantTable> findAllTables() throws SQLException {
+        String sql = "SELECT id, table_number FROM restaurant_table ORDER BY table_number";
+        List<RestaurantTable> tables = new ArrayList<>();
+
+        DBConnection dbConnection = new DBConnection();
+        try (Connection conn = dbConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                RestaurantTable restaurantTable = new RestaurantTable();
+                restaurantTable.setId(rs.getInt("id"));
+                restaurantTable.setTableNumber(rs.getInt("table_number"));
+                tables.add(restaurantTable);
+            }
+        }
+
+        return tables;
+    }
+
+    public boolean isTableAvailable(Integer tableId, Instant seatDatetime)
+            throws SQLException {
+
+        String sql = """
+            SELECT COUNT(*) as count
+            FROM "Order"
+            WHERE table_id = ?
+              AND seat_datetime <= ?
+              AND (leave_datetime IS NULL OR leave_datetime > ?)
+            """;
+
+        DBConnection dbConnection = new DBConnection();
+        try (Connection conn = dbConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, tableId);
+            ps.setTimestamp(2, Timestamp.from(seatDatetime));
+            ps.setTimestamp(3, Timestamp.from(seatDatetime));
+
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                int count = rs.getInt("count");
+                return count == 0;
+            }
+
+            return false;
+        }
+    }
+
+    public List<RestaurantTable> findAvailableTables(Instant from, Instant to)
+            throws SQLException {
+
+        String sql = """
+            SELECT rt.id, rt.table_number
+            FROM restaurant_table rt
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM "Order" o
+                WHERE o.table_id = rt.id
+                  AND o.seat_datetime <= ?
+                  AND (o.leave_datetime IS NULL OR o.leave_datetime > ?)
+            )
+            ORDER BY rt.table_number
+            """;
+
+        List<RestaurantTable> tables = new ArrayList<>();
+
+        DBConnection dbConnection = new DBConnection();
+        try (Connection conn = dbConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setTimestamp(1, Timestamp.from(from));
+            ps.setTimestamp(2, Timestamp.from(to));
+
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                RestaurantTable restaurantTable = new RestaurantTable();
+                restaurantTable.setId(rs.getInt("id"));
+                restaurantTable.setTableNumber(rs.getInt("table_number"));
+                tables.add(restaurantTable);
+            }
+        }
+
+        return tables;
     }
 
     private String getSerialSequenceName(Connection conn, String tableName, String columnName)
@@ -579,10 +712,22 @@ public class DataRetriever {
     }
 
     private void updateSequenceNextValue(Connection conn, String tableName, String columnName, String sequenceName) throws SQLException {
-        String setValSql = String.format(
-                "SELECT setval('%s', (SELECT COALESCE(MAX(%s), 0) FROM %s))",
-                sequenceName, columnName, tableName
-        );
+        String sql = String.format("SELECT COALESCE(MAX(%s), 0) FROM %s", columnName, tableName);
+        int maxId = 0;
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    maxId = rs.getInt(1);
+                }
+            }
+        }
+
+        String setValSql;
+        if (maxId == 0) {
+            setValSql = String.format("SELECT setval('%s', 1, false)", sequenceName);
+        } else {
+            setValSql = String.format("SELECT setval('%s', %d, true)", sequenceName, maxId);
+        }
 
         try (PreparedStatement ps = conn.prepareStatement(setValSql)) {
             ps.executeQuery();

@@ -1,177 +1,131 @@
 package org.td;
 
 import org.td.config.DBConnection;
-import org.td.entity.DishOrder;
-import org.td.entity.Ingredient;
 import org.td.entity.Order;
+import org.td.entity.RestaurantTable;
 import org.td.service.DataRetriever;
-import org.td.entity.Dish;
 
-
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Objects;
-
 
 public class Main {
-
     public static void main(String[] args) throws SQLException {
+        resetData();
+        DataRetriever dataRetriever = new DataRetriever();
 
-        /* comment out every test that would throw error before running all test to show all normal result */
-        DataRetriever dr = new DataRetriever();
+        // 1. Initial cleanup (if needed, typically Main relies on existing data or creates it)
+        // Here we assume tables 1, 2, 3 exist. If not, one might need to insert them.
+        // Since we are running on top of existing DB from previous migrations/runs:
 
+        System.out.println("=== TEST SCENARIO: Restaurant Table Availability ===");
 
-//        System.out.println("==== Test a) findDishById(1) ====");
-//        Dish dish1 = dr.findDishById(1);
-//        System.out.println("Dish: " + dish1.getName());
-//        System.out.println("Ingredients:");
-//        for (Ingredient ing : dish1.getIngredient()) {
-//            System.out.println("- " + ing.getName());
-//        }
-//
-////        System.out.println("\n==== Test b) findDishById(999) ====");
-////        Dish dish999 = dr.findDishById(999);
-////        System.out.println("Dish: " + dish999.getName());
-//
-//        System.out.println("\n==== Test c) findIngredients(page=2, size=2) ====");
-//        List<Ingredient> page2Ingredients = dr.findIngredients(2, 2);
-//        for (Ingredient ing : page2Ingredients) {
-//            System.out.println("- " + ing.getName());
-//        }
-//
-//        System.out.println("\n==== Test d) findIngredients(page=3, size=5) ====");
-//        List<Ingredient> page3Ingredients = dr.findIngredients(3, 5);
-//        if (page3Ingredients.isEmpty()) {
-//            System.out.println("Liste vide");
-//        } else {
-//            for (Ingredient ing : page3Ingredients) {
-//                System.out.println("- " + ing.getName());
-//            }
-//        }
-//
-//        System.out.println("\n==== Test e) findDishsByIngredientName('eur') ====");
-//        List<Dish> dishesWithEur = dr.findDishesByIngredientName("eur");
-//        for (Dish d : dishesWithEur) {
-//            System.out.println("Dish: " + d.getName());
-//        }
-//
-//        System.out.println("\n==== Test f) findIngredientsByCriteria(category=VEGETABLE) ====");
-//        List<Ingredient> vegIngredients = dr.findIngredientByCriteria(
-//                null, CategoryEnum.VEGETABLE, null, 1, 10
-//        );
-//        for (Ingredient ing : vegIngredients) {
-//            System.out.println("- " + ing.getName());
-//        }
-//
-//        System.out.println("\n==== Test g) findIngredientsByCriteria(name='cho', dishName='Sal') ====");
-//        List<Ingredient> testG = dr.findIngredientByCriteria(
-//                "cho", null, "Sal", 1, 10
-//        );
-//        System.out.println(testG.isEmpty() ? "Liste vide" : testG);
-//
-//        System.out.println("\n==== Test h) findIngredientsByCriteria(name='cho', dishName='gâteau') ====");
-//        List<Ingredient> testH = dr.findIngredientByCriteria(
-//                "cho", null, "gâteau", 1, 10
-//        );
-//        for (Ingredient ing : testH) {
-//            System.out.println("- " + ing.getName());
-//        }
-//
-//        System.out.println("\n==== Test i) createIngredients([Fromage, Oignon]) ====");
-//        List<Ingredient> newIngredients = new ArrayList<>();
-//        newIngredients.add(new Ingredient("Fromage", 1200.0, CategoryEnum.DAIRY));
-//        newIngredients.add(new Ingredient("Oignon", 500.0, CategoryEnum.VEGETABLE));
-//        List<Ingredient> createdIngredients = dr.createIngredients(newIngredients);
-//        for (Ingredient ing : createdIngredients) {
-//            System.out.println("- " + ing.getName());
-//        }
-//
-////        System.out.println("\n==== Test j) createIngredients([Carotte, Laitue]) ====");
-////        List<Ingredient> dupIngredients = new ArrayList<>();
-////        dupIngredients.add(new Ingredient("Carotte", 2000.0, CategoryEnum.VEGETABLE));
-////        dupIngredients.add(new Ingredient("Laitue", 2000.0, CategoryEnum.VEGETABLE));
-////        dr.createIngredients(dupIngredients);
-//
-//
-//        System.out.println("\n==== Test k) saveDish(Soupe de légumes) ====");
-//        Dish soupe = new Dish();
-//        soupe.setName("Soupe de légumes");
-//        soupe.setDishType(DishTypeEnum.START);
-//        List<Ingredient> soupeIngredients = new ArrayList<>();
-//        soupeIngredients.add(new Ingredient("Oignon", 500.0, CategoryEnum.VEGETABLE));
-//        soupe.setIngredient(soupeIngredients);
-//        Dish savedSoupe = dr.saveDish(soupe);
-//        System.out.println("Dish created: " + savedSoupe.getName());
-//        for (Ingredient ing : savedSoupe.getIngredient()) {
-//            System.out.println("- " + ing.getName());
-//        }
-//
-//        System.out.println("\n==== Test l) saveDish(update Salade fraîche) ====");
-//        Dish salade = dr.findDishById(1);
-//        List<Ingredient> saladeIngredients = new ArrayList<>(salade.getIngredient());
-//        saladeIngredients.add(new Ingredient("Oignon", 500.0, CategoryEnum.VEGETABLE));
-//        saladeIngredients.add(new Ingredient("Fromage", 1200.0, CategoryEnum.DAIRY));
-//        salade.setIngredient(saladeIngredients);
-//        salade = dr.saveDish(salade);
-//        System.out.println("Dish updated: " + salade.getName());
-//        for (Ingredient ing : salade.getIngredient()) {
-//            System.out.println("- " + ing.getName());
-//        }
-//
-//        System.out.println("\n==== Test m) saveDish(update Salade de fromage) ====");
-//        salade.setName("Salade de fromage");
-//        List<Ingredient> fromageOnly = new ArrayList<>();
-//        fromageOnly.add(new Ingredient("Fromage", 1200.0, CategoryEnum.DAIRY));
-//        salade.setIngredient(fromageOnly);
-//        salade = dr.saveDish(salade);
-//        System.out.println("Dish updated: " + salade.getName());
-//        for (Ingredient ing : salade.getIngredient()) {
-//            System.out.println("- " + ing.getName());
-//        }
+        ensureTablesExist();
 
-        /* Normal behavior */
-//        Dish dish1 = dr.findDishById(1);
-//        System.out.println("Dish: " + dish1.getGrossMargin()); // should return 600
-//
-//        /* should throw unchecked exception if i invoke getGrossMargin on dish n3*/
-//        Dish dish3 = dr.findDishById(3);
-//        System.out.println("Dish: " + dish3.getGrossMargin());
-//
-//        dish1.setPrice(2500.0);
-//        dr.saveDish(dish1);
-//
-//        Dish saladeUpdated = dr.findDishById(dish1.getId());
-//        System.out.println("Nouveau prix : " + saladeUpdated.getPrice());
-//        System.out.println("Gross Margin : " + saladeUpdated.getGrossMargin())
-//    Ingredient ing1 = dr.findIngredientById(1);
-//    Ingredient ing2 = dr.findIngredientById(2);
-//    Ingredient ing3 = dr.findIngredientById(3);
-//    Ingredient ing4 = dr.findIngredientById(4);
-//    Ingredient ing5 = dr.findIngredientById(5);
-    Instant t = Instant.parse("2024-01-06T12:00:00Z");
-//        System.out.println(ing1.getStockValueAt(t));
-//        System.out.println(ing2.getStockValueAt(t));
-//        System.out.println(ing3.getStockValueAt(t));
-//        System.out.println(ing4.getStockValueAt(t));
-//        System.out.println(ing5.getStockValueAt(t));
+        // Fetch tables (Assuming Tables 1, 2, 3 exist from migration/setup)
+        // We find availables in the past to get reference objects
+        List<RestaurantTable> allTables = dataRetriever.findAvailableTables(
+                Instant.now().minus(300, ChronoUnit.DAYS),
+                Instant.now().minus(299, ChronoUnit.DAYS));
 
-        /* Create an order (trying to trigger an error for insufficient stock */
-//        Dish dish1 = dr.findDishById(1);
-//        DishOrder dishOrder = new DishOrder(2 , dish1 , 1000);
-//        Order order = new Order(1 ,"ORD00001", Instant.now() , List.of(dishOrder));
-//        System.out.println(dr.saveOrder(order));
+        RestaurantTable table1 = allTables.stream().filter(t -> t.getTableNumber() == 1).findFirst().orElseThrow(() -> new RuntimeException("Table 1 missing"));
 
-        Ingredient laitue = dr.findIngredientById(1);
-        Ingredient tomate = dr.findIngredientById(2);
-        Ingredient poulet = dr.findIngredientById(3);
-        Ingredient chocolat = dr.findIngredientById(4);
-        Ingredient beurre = dr.findIngredientById(5);
+        Instant now = Instant.now();
+        Instant oneHourLater = now.plus(1, ChronoUnit.HOURS);
 
-        System.out.println(laitue.getStockValueAt(t).getQuantity());
-        System.out.println(tomate.getStockValueAt(t).getQuantity());
-        System.out.println(poulet.getStockValueAt(t).getQuantity());
-        System.out.println(chocolat.getStockValueAt(t).getQuantity());
-        System.out.println(beurre.getStockValueAt(t).getQuantity());
+        // Scenario 1: Successful Booking on Table 1
+        System.out.println("\n[1] Attempting to book Table 1 for 1 hour...");
+        Order order1 = new Order();
+        order1.setReference("CMD-001");
+        order1.setCreationDatetime(now);
+        order1.setTable(table1);
+        order1.setSeatDatetime(now);
+        order1.setLeaveDatetime(oneHourLater);
+
+        try {
+            dataRetriever.saveOrder(order1);
+            System.out.println("SUCCESS: Order CMD-001 saved on Table 1.");
+        } catch (Exception e) {
+            System.err.println("FAILURE: " + e.getMessage());
+        }
+
+        // Scenario 2: Overlapping Booking on Table 1 (Should Fail & Suggest Tables)
+        System.out.println("\n[2] Attempting to book Table 1 AGAIN (Overlapping)...");
+        Order order2 = new Order();
+        order2.setReference("CMD-002");
+        order2.setCreationDatetime(now);
+        order2.setTable(table1);
+        order2.setSeatDatetime(now.plus(10, ChronoUnit.MINUTES));
+        order2.setLeaveDatetime(now.plus(40, ChronoUnit.MINUTES));
+
+        try {
+            dataRetriever.saveOrder(order2);
+            System.err.println("FAILURE: Order CMD-002 should have failed but succeeded!");
+        } catch (RuntimeException e) {
+            System.out.println("SUCCESS (Caught Exception): " + e.getMessage());
+            // Expected: "La table numéro 1 n'est pas disponible, les tables numéro 2 et 3 sont actuellement libres"
+        }
+
+        // Scenario 3: Saturation (Fill remaining tables)
+        System.out.println("\n[3] Filling all tables to test saturation...");
+        // Fill Table 2
+        RestaurantTable table2 = allTables.stream().filter(t -> t.getTableNumber() == 2).findFirst().orElseThrow();
+        Order orderTable2 = new Order();
+        orderTable2.setReference("CMD-003");
+        orderTable2.setCreationDatetime(now);
+        orderTable2.setTable(table2);
+        orderTable2.setSeatDatetime(now);
+        orderTable2.setLeaveDatetime(oneHourLater);
+        dataRetriever.saveOrder(orderTable2);
+        System.out.println("Table 2 occupied.");
+
+        // Fill Table 3
+        RestaurantTable table3 = allTables.stream().filter(t -> t.getTableNumber() == 3).findFirst().orElseThrow();
+        Order orderTable3 = new Order();
+        orderTable3.setReference("CMD-004");
+        orderTable3.setCreationDatetime(now);
+        orderTable3.setTable(table3);
+        orderTable3.setSeatDatetime(now);
+        orderTable3.setLeaveDatetime(oneHourLater);
+        dataRetriever.saveOrder(orderTable3);
+        System.out.println("Table 3 occupied.");
+
+        // Try booking Table 1 again (All full)
+        System.out.println("\n[4] Attempting to book any table when ALL are full...");
+        Order order3 = new Order();
+        order3.setReference("CMD-005");
+        order3.setCreationDatetime(now);
+        order3.setTable(table1);
+        order3.setSeatDatetime(now.plus(10, ChronoUnit.MINUTES));
+        order3.setLeaveDatetime(now.plus(20, ChronoUnit.MINUTES));
+
+        try {
+            dataRetriever.saveOrder(order3);
+            System.err.println("FAILURE: Order CMD-005 should have failed!");
+        } catch (RuntimeException e) {
+            System.out.println("SUCCESS (Caught Exception): " + e.getMessage());
+            // Expected: "... aucun table n'est disponible"
+        }
+    }
+
+    private static void resetData() {
+        DBConnection db = new DBConnection();
+        try (Connection conn = db.getConnection()) {
+            conn.createStatement().execute("TRUNCATE TABLE dishorder, \"Order\" RESTART IDENTITY CASCADE");
+            System.out.println("[INFO] Data reset complete.");
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static void ensureTablesExist() {
+        DBConnection db = new DBConnection();
+        try (Connection conn = db.getConnection()) {
+            conn.createStatement().execute("INSERT INTO restaurant_table (table_number) VALUES (1), (2), (3) ON CONFLICT (table_number) DO NOTHING");
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

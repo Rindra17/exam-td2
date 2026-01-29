@@ -9,6 +9,9 @@ public class Order {
     private String reference;
     private Instant creationDatetime;
     private List<DishOrder> dishOrders;
+    private RestaurantTable table;
+    private Instant seatDatetime;
+    private Instant leaveDatetime;
 
     public Order(Integer id, String reference, Instant creationDatetime, List<DishOrder> dishOrders) {
         this.id = id;
@@ -19,6 +22,23 @@ public class Order {
     public Order() {
     }
 
+    public Order(Integer id, String reference, Instant creationDatetime, RestaurantTable table, Instant seatDatetime) {
+        this.id = id;
+        this.reference = reference;
+        this.creationDatetime = creationDatetime;
+        this.table = table;
+        this.seatDatetime = seatDatetime;
+    }
+
+    public Order(Integer id, String reference, Instant creationDatetime, List<DishOrder> dishOrders, RestaurantTable table, Instant seatDatetime, Instant leaveDatetime) {
+        this.id = id;
+        this.reference = reference;
+        this.creationDatetime = creationDatetime;
+        this.dishOrders = dishOrders;
+        this.table = table;
+        this.seatDatetime = seatDatetime;
+        this.leaveDatetime = leaveDatetime;
+    }
 
     public Integer getId() {
         return id;
@@ -52,16 +72,40 @@ public class Order {
         this.dishOrders = dishOrders;
     }
 
+    public RestaurantTable getTable() {
+        return table;
+    }
+
+    public void setTable(RestaurantTable table) {
+        this.table = table;
+    }
+
+    public Instant getSeatDatetime() {
+        return seatDatetime;
+    }
+
+    public void setSeatDatetime(Instant seatDatetime) {
+        this.seatDatetime = seatDatetime;
+    }
+
+    public Instant getLeaveDatetime() {
+        return leaveDatetime;
+    }
+
+    public void setLeaveDatetime(Instant leaveDatetime) {
+        this.leaveDatetime = leaveDatetime;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         Order order = (Order) o;
-        return id == order.id && Objects.equals(reference, order.reference) && Objects.equals(creationDatetime, order.creationDatetime) && Objects.equals(dishOrders, order.dishOrders);
+        return Objects.equals(id, order.id) && Objects.equals(reference, order.reference) && Objects.equals(creationDatetime, order.creationDatetime) && Objects.equals(dishOrders, order.dishOrders) && Objects.equals(table, order.table) && Objects.equals(seatDatetime, order.seatDatetime) && Objects.equals(leaveDatetime, order.leaveDatetime);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, reference, creationDatetime, dishOrders);
+        return Objects.hash(id, reference, creationDatetime, dishOrders, table, seatDatetime, leaveDatetime);
     }
 
     @Override
@@ -71,6 +115,9 @@ public class Order {
                 ", reference='" + reference + '\'' +
                 ", creationDatetime=" + creationDatetime +
                 ", dishOrders=" + dishOrders +
+                ", table=" + table +
+                ", seatDatetime=" + seatDatetime +
+                ", leaveDatetime=" + leaveDatetime +
                 '}';
     }
 
