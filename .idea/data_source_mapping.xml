@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="file://$APPLICATION_CONFIG_DIR$/consoles/db/bd3bb88a-26e4-40c7-8791-ae0ae45b174e/console.sql" value="bd3bb88a-26e4-40c7-8791-ae0ae45b174e" />
+    <file url="file://$PROJECT_DIR$/src/main/resources/newStockData.sql" value="bd3bb88a-26e4-40c7-8791-ae0ae45b174e" />
+    <file url="file://$PROJECT_DIR$/src/main/resources/new_data.sql" value="bd3bb88a-26e4-40c7-8791-ae0ae45b174e" />
+    <file url="file://$PROJECT_DIR$/src/main/resources/order_td.sql" value="bd3bb88a-26e4-40c7-8791-ae0ae45b174e" />
+    <file url="file://$PROJECT_DIR$/src/main/resources/stock_movement.sql" value="bd3bb88a-26e4-40c7-8791-ae0ae45b174e" />
+  </component>
+</project>
